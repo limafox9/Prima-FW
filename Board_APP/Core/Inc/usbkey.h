@@ -44,7 +44,7 @@ USAGE:
 #include <stdio.h>
 #include "cmsis_os.h"
 
-#define USB_BUFFER_LENGHT 49
+#define USB_BUFFER_LENGHT 80
 
 #define SDCARD_ERROR_OPEN_NORMAL	 		0x1
 #define SDCARD_ERROR_OPEN_WRITE_MODE	0x2
@@ -132,8 +132,9 @@ extern uint8_t USBWrite ;
 //void SdcardWriteAction(char *file_name , char *data);
 
 void StartUSBTask();
-void StartUSBRecoveryTask();
 void LoadUSBConfig();
+uint8_t USBSend(const char *buf );
+void USBInit();
 
 #ifdef __cplusplus
 }

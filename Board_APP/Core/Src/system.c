@@ -86,9 +86,6 @@ extern Settings_s settings;
 
 extern USBH_HandleTypeDef hUsbHostFS;
 
-volatile uint8_t usb_mounted    = 0;   // il volume FatFS è montato?
-volatile uint8_t usb_recovering = 0;   // recovery USB in corso?
-
 //uint8_t UART_rxBuffer[UART_DISPLAY_BUFFER_SIZE] = {0};
 
 RTCDateTime_s dt;
@@ -102,12 +99,11 @@ osThreadId programTaskHandle;
 osThreadId displayInfoTaskHandle;
 
 osThreadId usbTaskHandle;
-osThreadId usbRecoveryTaskHandle;
 
 osSemaphoreId semaphoreSensorsHandle;
 osSemaphoreId semaphoreSerialHandle;
 QueueHandle_t usbQueue;
-QueueHandle_t serialQueue;
+xQueueHandle serialQueue;
 
 //float calTemp(float Rt) {
 //	float Z1, Z2, Z3, Z4, temp;
@@ -166,8 +162,9 @@ void SysInit() {
 	  osSemaphoreRelease(semaphoreSerialHandle);
 
 
-	  usbQueue = xQueueCreate(50, USB_BUFFER_LENGHT);
-	  serialQueue = xQueueCreate(5, sizeof(struct __s_DisplayProtocolData));
+
+	  usbQueue = xQueueCreate(20, USB_BUFFER_LENGHT);
+	  serialQueue = xQueueCreate(10, sizeof(struct __s_DisplayProtocolData));
 
 
 
@@ -200,12 +197,19 @@ void SysInit() {
 
 	osDelay(1000);
 
-	if (LoadSettings() != 0) {
-		DigitsWrite(1, "    ");
+	LoadSettings();
+
+	int16_t nextClean = settings.CyclesCount - (settings.CleanCyclesInterval + settings.LastCleanCycle);
+	int16_t nextService = settings.CyclesCount - (settings.ServiceCyclesInterval + settings.LastServiceCycle);
+
+	if (nextClean == 0 && settings.CyclesCount == 0) {
+
+		DigitsWrite(1, "EPEr");
 		DigitsWrite(2, "boot");
-		DigitsWrite(3, "    ");
+		DigitsWrite(3, "----");
 		DashLed(0xFFFF, ON);
 		ProgressLed(0xFFFF);
+
 		while (1);
 
 	}
@@ -257,8 +261,6 @@ void SysInit() {
 
 
 	char s[8];
-	int16_t nextClean = settings.CyclesCount - (settings.CleanCyclesInterval + settings.LastCleanCycle);
-	int16_t nextService = settings.CyclesCount - (settings.ServiceCyclesInterval + settings.LastServiceCycle);
 //	sprintf(s, "%1d.%1d.%02d", FW_VERSION_MAJOR, FW_VERSION_MINOR, FW_VERSION_REVISION);
 //	DigitsWrite(1, "Fir.");
 	sprintf(s,"%4d", nextService);
@@ -307,8 +309,9 @@ void SysInit() {
 	displayInfoTaskHandle = osThreadCreate(osThread(displayInfoTask), NULL);
 	osThreadSuspend(displayInfoTaskHandle);
 
-//	osThreadDef(usbTask, StartUSBTask, osPriorityNormal, 1, 4096);
-//	usbTaskHandle = osThreadCreate(osThread(usbTask), NULL);
+	USBInit();
+	osThreadDef(usbTask, StartUSBTask, osPriorityNormal, 1, 2048);
+	usbTaskHandle = osThreadCreate(osThread(usbTask), NULL);
 
 
 
@@ -359,11 +362,8 @@ void SysInit() {
 		}
 //		if (sensors.Door == CLOSED) DigitsWrite(3, "OPEn");
 
-		osThreadDef(usbTask, StartUSBTask, osPriorityNormal, 1, 2048);
-		usbTaskHandle = osThreadCreate(osThread(usbTask), NULL);
-
-		osThreadDef(usbRcvTask, StartUSBRecoveryTask, osPriorityNormal, 1, 128);
-		usbRecoveryTaskHandle = osThreadCreate(osThread(usbRcvTask), NULL);
+//		osThreadDef(usbTask, StartUSBTask, osPriorityNormal, 1, 2048);
+//		usbTaskHandle = osThreadCreate(osThread(usbTask), NULL);
 
 		if (settings.PreheatRingTemp > 120) settings.PreheatRingTemp = 120;
 		if (settings.PreheatSteamTemp > 180) settings.PreheatSteamTemp = 180;

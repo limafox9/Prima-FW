@@ -2,6 +2,26 @@
 PRIMA Board_APP
 -------------------------------------------------------------------------------
 
+[3.4.41] 2026-11-23
+  CHANGED
+  - Gestione USB. È stata modificata la logica di accesso al file system quando
+    è inserita la chiavetta USB. Ciò si è reso necessario a causa di sporadici
+    problemi di rilevamento e scrittura attribuibili ad instabilità
+    dell'hardware e del design del PCB così com'è stato implementato sulla
+    scheda.
+    È stato utilizzato un approccio di più basso livello e aggiunti dei task
+    di controllo per proteggere il middleware che gestisce la porta.
+    
+  ADDED
+  - Errore lettura EPROM. Se all'avvio della macchina durante la lettura dei
+    setting vengono rilevati 0 cicli totali (settings.CyclesCount) e 0 cicli
+    al prossimo ciclo di pulizia, allora c'è stato un errore di lettura 
+    della EPROM. I due valori non possono mai essere contemporaneamente 0.
+    In questo caso il ciclo di avvio si blocca mostrando sul display le 
+    scritte EPEr (EPROM Error) e boot.
+    Sarà necessario spegnere e riaccendere la macchina o utilizzare l'hard
+    reset sulla scheda.
+
 [3.2.9] 2025-04-07
   CHANGED
   - Valvola intake si attiva solo se solenoide UNLOCK.

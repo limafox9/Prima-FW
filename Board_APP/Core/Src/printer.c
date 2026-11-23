@@ -48,19 +48,24 @@ USAGE:
 #include "usbkey.h"
 #include "system.h"
 
+#include "usbkey.h"
+#include "usbh_core.h"
+#include "usb_host.h"
+
 #define DC2 0x12
 #define ESC	0x1B
 #define FS	0x1C
 #define GS  0x1D
 
-volatile uint16_t dbg_enq_fail = 0;
-volatile uint16_t dbg_enq_ok = 0;
-
 extern UART_HandleTypeDef UART_PRINTER;
 extern Settings_s settings;
 extern MachineData_s machine;
-extern QueueHandle_t usbQueue;
 void PrintSend(const char* format, ...);
+
+extern QueueHandle_t usbQueue;
+
+osMutexId usbMutexHandle;
+osMutexDef(usbMutex);
 
 unsigned char reverse_byte(unsigned char x);
 
@@ -225,6 +230,8 @@ void PrinterInit() {
 //	Print("%c%c%c",  FS, '.', 2);
 //	Print("%c%c%c",  ESC, 't', 2);
 //	Print("%c%c%c%c%c%c%c%c%c", ESC, '&', 64, 0, 96, 144, 144, 96, 0);
+
+	usbMutexHandle = osMutexCreate(osMutex(usbMutex));
 }
 
 void PrintSize(uint8_t width, uint8_t height) {
@@ -258,7 +265,7 @@ void PrintError(const char* errorString, RTCTimerTime_s* tTime) {
 void PrintSend(const char* format, ...) {
 
 		  va_list args;
-		  char buf[80];
+		  char buf[160];
 		  va_start(args, format);
 		  vsprintf(buf, format, args);
 		  //printf(buf);
@@ -273,30 +280,44 @@ void PrintSend(const char* format, ...) {
 
 void Print(const char* format, ...) {
 
-		  va_list args;
-		  char buf[80];
-		  va_start(args, format);
-		  vsprintf(buf, format, args);
-		  //printf(buf);
-		  va_end(args);
-		  if (currProgram != PROGRAM_RESUME_DRY) {
+	 va_list args;
+	    char buf[160]; // aumentato
+	    va_start(args, format);
+	    int len = vsnprintf(buf, sizeof(buf), format, args);
+	    va_end(args);
+	    if (len < 0 || len >= (int)sizeof(buf)) {
+	        // log overflow/troncamento per diagnosi
+	    	strcpy(buf, "print oflow\n");
+	    }
 
-			  if (settings.FunPrinterActive == 1) {
-				  HAL_UART_Transmit(&UART_PRINTER, buf, strlen(buf), 1000);
-		//		  HAL_UART_Transmit(&huart1, "\n", 1, 100);
-			  }
-			  if (settings.FunUSBActive == 1) {
-	//			  SdcardWriteAction(currFilename , buf);
-				  if (xQueueSend(usbQueue, buf, 100) != pdTRUE)
-				  {
-				      dbg_enq_fail++;   // contatore globale volatile
-				  }
-				  else
-				  {
-				      dbg_enq_ok++;
-				  }
-			  }
-		  }
+	//	va_list args;
+	//	char buf[80];
+	//	va_start(args, format);
+	//	vsprintf(buf, format, args);
+	//	//printf(buf);
+	//	va_end(args);
+
+		if (currProgram != PROGRAM_RESUME_DRY) {
+
+			if (settings.FunPrinterActive == 1) {
+			  HAL_UART_Transmit(&UART_PRINTER, buf, strlen(buf), 1000);
+			//		  HAL_UART_Transmit(&huart1, "\n", 1, 100);
+			}
+			if (settings.FunUSBActive == 1) {
+			//			  SdcardWriteAction(currFilename , buf);
+	//			if (f_open(&USBHFile, currFilename, FA_WRITE | FA_OPEN_ALWAYS) == FR_OK) {
+	//				if (f_lseek(&USBHFile,f_size(&USBHFile)) == FR_OK) {
+	//					if (f_puts(buf, &USBHFile) == FR_OK) {
+	//						f_close(&USBHFile);
+	//					}
+	//				}
+	//			}
+							  xQueueSend(usbQueue, buf, 100);
+////				osStatus status = osMutexWait(usbMutexHandle, 100);
+//				USBSend(buf);
+////				osMutexRelease(usbMutexHandle);
+			}
+		}
 
 }
 

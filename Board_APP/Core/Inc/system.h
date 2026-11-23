@@ -76,17 +76,15 @@ extern osThreadId displayInfoTaskHandle;
 
 extern osThreadId usbTaskHandle;
 
-extern volatile uint8_t usb_mounted;
-extern volatile uint8_t usb_recovering;
-
 extern osSemaphoreId semaphoreSensorsHandle;
 extern osSemaphoreId semaphoreSerialHandle;
-extern QueueHandle_t usbQueue;
-extern QueueHandle_t serialQueue;
+extern xQueueHandle usbQueue;
+extern xQueueHandle serialQueue;
 
 void SysInit();
 //void Beep(uint8_t hits, uint16_t onDelay, uint16_t offDelay);
 void Log(e_LogLevel logLevel, e_LogTimeStamp logTimeStamp, e_LogOutput logOutput, const char* format, ...);
 void EmergencyStop();
+void USBInit();
 
 #endif /* INC_SYSTEM_H_ */

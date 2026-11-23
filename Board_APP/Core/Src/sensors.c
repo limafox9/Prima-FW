@@ -427,7 +427,7 @@ void StartSensorsTask() {
 					ringPower,
 					steamPower,
 					FanGet(),
-					(uint8_t)Appli_state
+					Appli_state
 					);
 			ResetTimer(TIMER_SENSOR_MONITOR);
 		}
