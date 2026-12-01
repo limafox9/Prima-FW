@@ -375,6 +375,7 @@ void PrintSettings() {
 	Print("Date (Y-M-D): %d-%02d-%02d\n", clockTime.Year, clockTime.Month, clockTime.Day);
 	Print("Cycles              %d\n", settings.CyclesCount);
 	Print("\n");
+	osDelay(1000);
 	int16_t nextClean = settings.CyclesCount - (settings.CleanCyclesInterval + settings.LastCleanCycle);
 	int16_t nextService = settings.CyclesCount - (settings.ServiceCyclesInterval + settings.LastServiceCycle);
 	Print("Cycles to Clean     %d\n", nextClean);
@@ -383,12 +384,14 @@ void PrintSettings() {
 	Print("T1_OFFSET                 %0.1f\n", (float)settings.T1Offset / 10.0);
 	Print("T2_OFFSET                 %0.1f\n", (float)settings.T2Offset / 10.0);
 	Print("\n");
+	osDelay(1000);
 	Print("T1_FACTORY_OFFSET         %0.1f\n", (float)settings.T1FactoryOffset / 10.0);
 	Print("T2_FACTORY_OFFSET         %0.1f\n", (float)settings.T2FactoryOffset / 10.0);
 	Print("\n");
 	Print("CHAMBER_PRESSURE_OFFSET   %d\n", settings.ChamberPressOffset);
 	Print("CHAMBER_VACUUM_OFFSET     %d\n", settings.ChamberVacuumOffset);
 	Print("\n");
+	osDelay(1000);
 	Print("FIRST_VACUUM              %d\n", settings.FirstVacuum);
 	Print("OTHER_VACUUM              %d\n", settings.OtherVacuum);
 	Print("VACUUM_THRESHOLD          %d\n", settings.VacuumThreshold);
@@ -396,11 +399,13 @@ void PrintSettings() {
 	Print("TDS_MIN                   %d\n", settings.WaterTDSMin);
 	Print("VACUUM_NUMBER             %d\n", settings.VacNumber);
 	Print("\n");
+	osDelay(1000);
 	Print("USER_STERIL_TEMP          %d\n", settings.UserSterilTemp);
 	Print("USER_STERIL_TIME          %d\n", settings.UserSterilTime);
 	Print("USER_DRY_CLASS            %d\n", settings.UserDryClass);
 	Print("USER_VACUUM_NUMBER        %d\n", settings.UserVacuumNumber);
 	Print("\n");
+	osDelay(1000);
 	if (settings.FunNightCycleTime > 0) {
 		Print("FUN_NIGHT_CYCLE_TIME      %d\n", settings.FunNightCycleTime);
 	} else {
@@ -411,6 +416,7 @@ void PrintSettings() {
 	Print("FUN_WATER_LOAD_ACTIVE     %s\n", (settings.FunWaterLoadActive == 1) ? "ON" : " OFF");
 	Print("FUN_TDS_ACTIVE            %s\n", (settings.FunTDSActive == 1) ? "ON" : " OFF");
 	Print("\n");
+	osDelay(1000);
 	Print("FUN_DRY_CLASS             %d\n", settings.FunDryClass);
 	Print("FUN_PRESS_DISPLAY_OFFSET  %s\n", (settings.FunPressureDisplay == 1) ? "100" : "0");
 	Print("\n");

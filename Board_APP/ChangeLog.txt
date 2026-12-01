@@ -2,6 +2,11 @@
 PRIMA Board_APP
 -------------------------------------------------------------------------------
 
+[3.4.44] 2026-12-01
+  CHANGED
+  - Aggiunti ritardi durante la stampa dei settings PrintSettings() in
+    printer.c (1000ms) per evitare drop di righe di stampa su chiavetta USB.
+
 [3.4.41] 2026-11-23
   CHANGED
   - Gestione USB. È stata modificata la logica di accesso al file system quando

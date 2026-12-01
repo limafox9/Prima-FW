@@ -1,15 +1,15 @@
-11:35:51 **** Incremental Build of configuration Debug for project DB_Protocol ****
+18:49:55 **** Incremental Build of configuration Debug for project DB_Protocol ****
 make -j24 all 
 make: Nothing to be done for 'all'.
-11:35:51 **** Incremental Build of configuration Debug for project DB_Protocol ****
+18:49:55 **** Incremental Build of configuration Debug for project DB_Protocol ****
 make -j24 all 
 make: Nothing to be done for 'all'.
-11:35:51 **** Incremental Build of configuration Debug for project Board_APP ****
+18:49:56 **** Incremental Build of configuration Debug for project Board_APP ****
 make -j24 all 
 arm-none-eabi-size  Board_APP.elf 
 arm-none-eabi-objcopy  -O binary Board_APP.elf  "Board_APP.bin"
    text	   data	    bss	    dec	    hex	filename
- 158128	   2300	  56596	 217024	  34fc0	Board_APP.elf
+ 158176	   2300	  56596	 217072	  34ff0	Board_APP.elf
 Finished building: default.size.stdout
  
 Finished building: Board_APP.bin
